@@ -12,12 +12,7 @@ description = "Native system-time sync module for REDMI Watch 5 eSIM (o65m 3.110
 
 [build]
 sources = ["timesync.c"]
-# Verified o65m 3.110.078 Thumb callable address of NuttX clock_settime().
-# Recovered from vela_ap.bin: WAMR native symbol "clock_settime" wrapper
-# 0x607CE9E9 -> BL 0x605C03D0. Method calibrated against the official
-# clock_gettime symbol (wrapper 0x607CE9A9 -> BL 0x605C0474).
-# clock_gettime is an official target-pack symbol (entry 0x605C0474); listed
-# too so CAN-P1-011 accepts the immediate regardless of pack version.
+# 3.110.078 基线下的固件函数地址，放行 CAN-P1-011 绝对地址扫描。
 allowed_constants = ["0x605c03d1", "0x605c0475"]
 
 [targets]

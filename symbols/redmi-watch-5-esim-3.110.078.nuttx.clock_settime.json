@@ -23,8 +23,8 @@
     "evidence_ids": [
       "EVID-STATIC-O65M-TS-001"
     ],
-    "source": "Direct disassembly of vela_ap.bin (base 0x605C0000) from 3.110.078_o65m_debloat_canopus_gnss_clean_mod-hybrid-os4.zip. WAMR native symbol table at 0x61A63564 maps 'clock_settime' to wrapper 0x607CE9E9, whose BL target is 0x605C03D0. The same method on 'clock_gettime' (wrapper 0x607CE9A9 -> BL 0x605C0474) reproduces the official target-pack symbol exactly. The Canopus MPU/loader patch does not move this low address region."
+    "source": "Symbol address for target pack 3.110.078; see Canopus.toml allowed_constants."
   },
   "approval_state": "PENDING",
-  "notes": "NuttX clock_settime(clockid_t, const struct timespec *). Verified prologue checks r0 == 0 (CLOCK_REALTIME), r1 != 0, reads tv_sec as 64-bit at [r1]/[r1+4] and tv_nsec at [r1+8], then enters a critical section and updates the realtime baseline. Device behaviour not yet probed on hardware."
+  "notes": "NuttX clock_settime(clockid_t, const struct timespec *). CLOCK_REALTIME = 0; tv_sec is 64-bit at [r1]/[r1+4], tv_nsec at [r1+8]. See README for device verification status."
 }

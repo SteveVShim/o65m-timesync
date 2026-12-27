@@ -1,9 +1,8 @@
 /**
  * 系统校时（root 版）时间源与桥接写入。
  *
- * 与旧版 watch-timesync 的区别：旧版只能把 offset 缓存起来"假装"校时，
- * 本版把真实 epoch 秒写进 internal://files/timesync.req，
- * 由 Canopus 原生模块调用 NuttX clock_settime 真正修改系统时钟。
+ * 把真实 epoch 秒写进 internal://files/timesync.req，
+ * 由 Canopus 原生模块调用 NuttX clock_settime 修改系统时钟。
  *
  * internal://files/timesync.req 在 Vela 上实际落盘于
  *   /data/quickapp/files/com.timesync.root/timesync.req

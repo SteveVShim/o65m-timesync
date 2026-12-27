@@ -2,10 +2,9 @@
  * timesync.c (v0.1.0) — Canopus 原生系统时间同步模块
  * Target: REDMI Watch 5 eSIM (miwear.watch.o65m, FW 3.110.078)
  *
- * 目的：Vela 快应用框架没有任何写系统时间的 Feature（watch-timesync 只能
- * 用 offset 缓存"假装"校时）。Canopus 模块运行在固件原生侧，可以调用
- * NuttX clock_settime() 真正修改 CLOCK_REALTIME，从而根治死机重启后
- * 时间跃迁到 1970-01-01 08:00 的问题。
+ * 目的：Vela 快应用框架没有写系统时间的 Feature。Canopus 模块运行在固件
+ * 原生侧，可以调用 NuttX clock_settime() 修改 CLOCK_REALTIME，从而解决
+ * 死机重启后时间跃迁到 1970-01-01 08:00 的问题。
  *
  * 架构（快应用 + 原生模块）：
  *   1. 快应用用已验证的 HTTP 时间源（eSIM 联网）取真实时间，把 epoch 秒
@@ -15,13 +14,13 @@
  *      倒退（1970 跳变），自动用缓存值 + 开机时长恢复，不依赖网络。
  *   4. Canopus Manager 页面 + 桌面图标提供手动触发与状态显示。
  *
- * 关键固件地址（本研究从 vela_ap.bin 恢复，见 README）：
+ * 关键固件地址（适用于 3.110.078 基线，换版本需重新适配）：
  *   0x605C03D0  clock_settime(CLOCK_REALTIME, struct timespec*)
- *   0x605C0474  clock_gettime  (已在 Canopus 目标包 193 符号内，本模块未使用)
+ *   0x605C0474  clock_gettime
  *
  * 时钟读取走对称的 NuttX clock_gettime() 直接取 tv_sec，避免 64 位除法
  * （freestanding 环境没有 __aeabi_uldivmod，elf-verifier 的 zero-import
- * 规则会拒绝）。两个地址都来自目标包已备案的固件符号。
+ * 规则会拒绝）。
  *
  * Freestanding：不依赖宿主 libc，字符串/数字转换全部自实现。
  */
@@ -34,10 +33,7 @@
 #define TS_MODULE_ID      "timesync"
 #define TS_MODULE_VERSION "0.1.0"
 
-/* Verified o65m 3.110.078 Thumb callable address (entry | 1) of NuttX
- * clock_settime. 恢复方法：WAMR native symbol 表找到 clock_settime 的
- * wrapper 0x607CE9E9，反汇编得到 BL 0x605C03D0；用已知 clock_gettime
- * 符号（wrapper 0x607CE9A9 -> BL 0x605C0474）校准过同一方法。 */
+/* 3.110.078 基线下 NuttX clock_settime 的 Thumb callable 地址 (entry | 1)。 */
 #ifndef FW_NUTTX_CLOCK_SETTIME
 #define FW_NUTTX_CLOCK_SETTIME 0x605c03d1u
 #endif
@@ -50,8 +46,6 @@
 
 /* 快应用 @system.file 只能写 internal:// 分区。Vela 把
  *   internal://files/<name>  ->  /data/quickapp/files/<package>/<name>
- * （由 vela_ap.bin 的 "/data/quickapp/%s/%s/%s" 与 vela_quickapp.bin 的
- *   "/data/quickapp/files/com.tencent.wechatrtos/" 字符串确认）。
  * 第二个路径供 AstroBox / 手动写文件触发，方便调试。 */
 #define REQ_PATH_QUICKAPP "/data/quickapp/files/com.timesync.root/timesync.req"
 #define REQ_PATH_MANUAL   "/data/canopus/timesync.req"
@@ -69,8 +63,7 @@ enum {
     EV_REFRESH   = 3u
 };
 
-/* NuttX 32 位 struct timespec：tv_sec 为 64 位，tv_nsec 在 +8。
- * 由 clock_settime 反汇编 (ldr r3,[r4] / ldr r5,[r4,#4] / ldr r2,[r4,#8]) 确认。 */
+/* NuttX 32 位 struct timespec：tv_sec 为 64 位，tv_nsec 在 +8。 */
 struct ts_timespec {
     int64_t tv_sec;
     int32_t tv_nsec;

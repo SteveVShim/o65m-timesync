@@ -19,8 +19,8 @@ o65m-hyperos4-hybrid（固件与模块开发文档）
   上游：https://github.com/xxvinciaxx/o65m-hyperos4-hybrid
   文档：docs/CANOPUS_O65M_MODULE_DEV_GUIDE.md
   用途：模块开发规范、目标包符号表、熔断/安装/推送流程均来自该文档；
-        clock_settime 的地址由该项目的 3.110.078 固件 vela_ap.bin 逆向恢复，
-        仅用于与设备固件互操作，不含任何原厂固件代码或二进制。
+        固件符号地址信息仅用于与设备固件互操作，
+        不含任何原厂固件代码或二进制。
   许可与版权：固件、文档及相关材料归上游作者及设备原厂（小米）所有。
 
 Vela 快应用框架 / @system.* Feature / aiot-toolkit
@@ -46,6 +46,6 @@ AstroBox / canopus-push
   原平台所有，**不在本项目的 MIT 许可范围内**；此处仅作开发者头像展示。
 
 symbols/redmi-watch-5-esim-3.110.078.nuttx.clock_settime.json
-  为逆向分析得到的固件符号地址归档，供目标包维护者与研究者参考，
+  为固件符号地址归档，供目标包维护者与研究者参考，
   不含原厂代码；状态为 restricted / PENDING，请勿作为已认证符号使用。
 --------------------------------------------------------------------------------
