@@ -1,0 +1,24 @@
+schema = 1
+
+[module]
+id = "timesync"
+version = "0.1.0"
+version_code = 1
+kind = "target"
+language = "c"
+lifecycle = "removable"
+canopus_abi = "2"
+description = "Native system-time sync module for REDMI Watch 5 eSIM (o65m 3.110.078): applies clock_settime(CLOCK_REALTIME) from a QuickApp-written bridge file and auto-recovers from the 1970 reboot jump"
+
+[build]
+sources = ["timesync.c"]
+# Verified o65m 3.110.078 Thumb callable address of NuttX clock_settime().
+# Recovered from vela_ap.bin: WAMR native symbol "clock_settime" wrapper
+# 0x607CE9E9 -> BL 0x605C03D0. Method calibrated against the official
+# clock_gettime symbol (wrapper 0x607CE9A9 -> BL 0x605C0474).
+# Only one constant is needed: reading the clock goes through
+# ctx->time->realtime_ms(), not a second firmware address.
+allowed_constants = ["0x605c03d1"]
+
+[targets]
+include = ["redmi-watch-5-esim-3.110.078"]

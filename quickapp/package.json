@@ -1,0 +1,9 @@
+{
+  "name": "timesync-root",
+  "version": "1.0.0",
+  "description": "Root system time sync frontend for REDMI Watch 5 eSIM (Canopus)",
+  "private": true,
+  "devDependencies": {
+    "aiot-toolkit": "^2.0.5"
+  }
+}

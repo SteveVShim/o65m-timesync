@@ -1,0 +1,7 @@
+.temp_quickapp/
+_canopus/
+node_modules/
+build/
+*.canopus
+__pycache__/
+.DS_Store

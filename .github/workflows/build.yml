@@ -1,0 +1,69 @@
+name: build-timesync
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Canopus.toml'
+      - 'timesync.c'
+      - '.github/workflows/build.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install LLVM toolchain
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq clang lld llvm
+          echo "CC=clang" >> "$GITHUB_ENV"
+          echo "LD=ld.lld" >> "$GITHUB_ENV"
+          echo "AR=llvm-ar" >> "$GITHUB_ENV"
+          clang --version | head -2
+          ld.lld --version
+          cargo --version
+
+      - name: Clone Canopus (feat/o65m)
+        run: git clone --depth 1 -b feat/o65m https://github.com/xxvinciaxx/Canopus.git _canopus
+
+      - name: Build canopus CLI
+        working-directory: _canopus
+        run: cargo build --release -p canopus-cli
+
+      - name: Doctor / target info
+        env:
+          CANOPUS_ROOT: ${{ github.workspace }}/_canopus
+        run: |
+          BIN="$CANOPUS_ROOT/target/release/canopus"
+          "$BIN" doctor || true
+          "$BIN" target info redmi-watch-5-esim-3.110.078 || true
+
+      - name: Build module (runs elf-verifier)
+        env:
+          CANOPUS_ROOT: ${{ github.workspace }}/_canopus
+        run: |
+          BIN="$CANOPUS_ROOT/target/release/canopus"
+          "$BIN" build --manifest Canopus.toml
+
+      - name: Package .canopus
+        env:
+          CANOPUS_ROOT: ${{ github.workspace }}/_canopus
+        run: |
+          BIN="$CANOPUS_ROOT/target/release/canopus"
+          "$BIN" package --manifest Canopus.toml --output timesync-0.1.0.canopus
+          "$BIN" package verify timesync-0.1.0.canopus
+          ls -la timesync-0.1.0.canopus
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: timesync-o65m
+          path: |
+            timesync-0.1.0.canopus
+            quickapp/dist/*.rpk
+          if-no-files-found: error
