@@ -10,14 +10,12 @@ REDMI Watch 5 eSIM（`o65m`, `3.110.078`）+ Canopus。解决死机重启后时�
 Vela 快应用框架没有写系统时间的 Feature，Canopus 模块跑在固件原生侧（NuttX
 `insmod`）可调用内核函数，因此采用「快应用取时 + 原生模块写时钟」的分工：
 
-```
-快应用  --HTTP 取真实时间-->  internal://files/timesync.req
-                                    |
-                                    v  (/data/quickapp/files/com.timesync.root/timesync.req)
-Canopus 模块 timesync  --每 5s 巡检-->  clock_settime(CLOCK_REALTIME, &ts)
-                                    |
-                                    +--> Canopus KV 缓存，开机检测 1970 跳变自动恢复
-```
+1. 快应用通过 HTTP 时间源（eSIM 联网）取真实时间，把 epoch 秒写入
+   `internal://files/timesync.req`。
+2. Canopus 模块每 5 秒巡检该桥接文件，发现新值就调用 `clock_settime()`
+   写入 `CLOCK_REALTIME` 系统时钟。
+3. 每次成功写入都把 epoch 存进 Canopus KV；开机激活时若发现系统时间倒退
+   （1970 跳变），自动用缓存值 + 开机时长恢复，不依赖网络。
 
 - 快应用：`quickapp/`（包名 `com.timesync.root`，rpk 已构建好）
 - 原生模块：根目录 `timesync.c` / `Canopus.toml`（`.canopus` 由 CI 编译）
