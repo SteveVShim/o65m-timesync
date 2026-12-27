@@ -53,13 +53,23 @@ export CANOPUS_ROOT="$PWD/_canopus"
 `_canopus/targets/.../symbols/` 再构建（它是 `restricted` / `PENDING`，可能触发校验）；
 当前构建只靠 `allowed_constants`。
 
+## 固件来源
+
+本项目依赖带 Canopus 的 `3.110.078` 修改固件（如
+`3.110.078_o65m_debloat_canopus_gnss_clean_mod-hybrid-os4.zip`），由
+[o65m-hyperos4-hybrid](https://github.com/xxvinciaxx/o65m-hyperos4-hybrid/tree/main)
+发布：
+
+https://github.com/xxvinciaxx/o65m-hyperos4-hybrid/tree/main
+
+`clock_settime` 地址按该 3.110.078 基线硬编码，换版本需重新适配。
+
 ## 安装与使用
 
 两个包都从 [Releases](https://github.com/SteveVShim/o65m-timesync/releases) 下载：
 `timesync-0.1.0.canopus` 与 `com.timesync.root.debug.1.2.0.rpk`。
 
-1. 手表已刷入带 Canopus 的固件（如 `..._gnss_clean_mod-hybrid-os4.zip`，
-   **必须是 3.110.078 基线**：`clock_settime` 地址按该版本硬编码）。
+1. 手表已刷入上述 3.110.078 带 Canopus 的修改固件。
 2. AstroBox 导入 `timesync-0.1.0.canopus` 安装（或 `canopus-push install`），
    在 Canopus Manager 里启用模块。
 3. **先别装快应用**：先在 Manager 模块页面点「立即校时」，确认没有 HardFault /
