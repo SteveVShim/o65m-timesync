@@ -5,3 +5,8 @@ build/
 *.canopus
 __pycache__/
 .DS_Store
+
+# 本地产物副本（入库的 rpk 在 quickapp/dist/ 下）
+/dist/*.rpk
+/dist/icon_preview.png
+/dist/quickapp/

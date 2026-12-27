@@ -1,5 +1,7 @@
 # o65m-timesync — 直接改系统时间的校时方案
 
+> 开源仓库：https://github.com/SteveVShim/o65m-timesync · License: MIT · 实验性项目，未上真机验证
+
 REDMI Watch 5 eSIM（`o65m`, `3.110.078`）+ Canopus。目标：解决死机重启后时间跃迁到
 `1970-01-01 08:00`，**真正调用 `clock_settime()` 写系统时钟**，而不是旧版
 `watch-timesync` 那种「记录 offset 假装校时」。
@@ -88,7 +90,11 @@ export CANOPUS_ROOT="$PWD/_canopus"
 ```
 
 产物：`timesync-0.1.0.canopus`（CI Artifact）与
-`quickapp/dist/com.timesync.root.debug.1.0.0.rpk`（本地已构建，27 KB）。
+`quickapp/dist/com.timesync.root.debug.1.1.0.rpk`（本地已构建，约 48 KB）。
+两者也都挂在 GitHub Release `v0.1.0` 上，可直接下载。
+
+快应用图标由 `quickapp/tools/gen_icon.py` 用 Pillow 纯代码绘制（192×192
+圆形 RGBA，四角透明），修改设计时改脚本重跑即可。
 
 `symbols/…clock_settime.json` 是给目标包维护者的符号归档，**不要**复制进
 `_canopus/targets/.../symbols/` 再构建（它是 `restricted` / `PENDING`，可能触发校验）；
@@ -96,12 +102,19 @@ export CANOPUS_ROOT="$PWD/_canopus"
 
 ## 安装与使用
 
-1. 手表已刷入带 Canopus 的固件（如 `..._gnss_clean_mod-hybrid-os4.zip`）。
-2. AstroBox 安装 `timesync-0.1.0.canopus`，在 Canopus Manager 里启用模块。
-3. AstroBox 蓝牙推送 `com.timesync.root.debug.1.0.0.rpk`。
-4. 打开「系统校时」→ 自动联网取时 → 写桥接文件 → 模块 5 秒内改系统时钟 →
-   界面显示「系统时钟已校准」。
-5. 模块页面（Manager 或桌面图标「校时」）可看当前时间、状态、缓存时间、成功次数，
+两个包都从 [Releases](https://github.com/SteveVShim/o65m-timesync/releases) 下载：
+`timesync-0.1.0.canopus` 与 `com.timesync.root.debug.1.1.0.rpk`。
+
+1. 手表已刷入带 Canopus 的固件（如 `..._gnss_clean_mod-hybrid-os4.zip`，
+   **必须是 3.110.078 基线**：`clock_settime` 地址按该版本硬编码）。
+2. AstroBox 导入 `timesync-0.1.0.canopus` 安装（或 `canopus-push install`），
+   在 Canopus Manager 里启用模块。
+3. **先别装快应用**：先在 Manager 模块页面点「立即校时」，确认没有 HardFault /
+   卡 Logo / 重启循环，再继续下一步。
+4. AstroBox 蓝牙推送 `com.timesync.root.debug.1.1.0.rpk`。
+5. 打开「系统校时」→ 自动联网取时 → 写桥接文件 → 模块 5 秒内改系统时钟 →
+   界面显示「系统时钟已校准」。右上角「菜单」可查看开发者信息。
+6. 模块页面（Manager 或桌面图标「校时」）可看当前时间、状态、缓存时间、成功次数，
    并手动「立即校时」/「从缓存恢复」。
 
 开机后模块激活时若发现系统时间早于缓存值（1970 跳变），会用
@@ -130,4 +143,20 @@ export CANOPUS_ROOT="$PWD/_canopus"
 | `Canopus.toml` | 模块清单，`allowed_constants` 放行 `0x605c03d1` / `0x605c0475` |
 | `symbols/*.json` | `clock_settime` 符号归档（含恢复证据） |
 | `quickapp/` | 快应用前端：HTTP 取时 + 写桥接文件 + 状态显示 |
+| `quickapp/src/common/images/icon.png` | 圆形 RGBA 应用图标（代码绘制） |
+| `quickapp/tools/gen_icon.py` | 图标生成脚本（Pillow） |
+| `quickapp/dist/*.rpk` | 可直接侧载的快应用包 |
 | `.github/workflows/build.yml` | 云端编译 `.canopus` 并上传 Artifact |
+| `LICENSE` / `NOTICE` | MIT 许可证与第三方来源声明 |
+
+## 开源与免责
+
+- 本仓库由 **SteveVShim** 开源，代码采用 **MIT License**（见 `LICENSE`）；
+  第三方组件、固件、文档与工具的归属见 `NOTICE`。
+- 这是一个**实验性逆向项目**：`clock_settime` 的调用地址由反汇编恢复、用
+  `clock_gettime` 官方符号校准过，但**未在真机上 probe**。安装可能导致
+  HardFault、卡 Logo、反复重启或时间异常，请自行承担风险。
+- 项目与小米、Canopus 上游、AstroBox 作者均无关联；`3.110.078` 等固件相关
+  材料仅用于与自有设备互操作。
+- 欢迎 Issue / PR：尤其欢迎真机测试结果、其他固件版本的符号归档，以及
+  `clock_settime` 是否写入 RTC 的验证结论。提交代码即视为同意以 MIT 许可发布。

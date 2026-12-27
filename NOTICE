@@ -1,0 +1,45 @@
+o65m-timesync
+Copyright (c) 2026 SteveVShim
+
+本仓库内由本项目作者编写的代码（timesync.c、quickapp/ 下的快应用源码、
+quickapp/tools/gen_icon.py、构建配置与文档）以 MIT License 发布，见 LICENSE。
+
+以下第三方组件、资料与服务仅被引用或依赖，不属于本仓库代码，其权利归各自
+权利人所有；在此列出以便使用者了解来源与合规边界。
+
+--------------------------------------------------------------------------------
+Canopus（模块运行时 / SDK / CLI / elf-verifier）
+  上游：https://github.com/xxvinciaxx/Canopus  （分支 feat/o65m）
+  用途：本模块基于 Canopus 的 ABI 头文件、服务描述符与打包格式开发；
+        .github/workflows/build.yml 在 CI 中克隆该仓库以构建 canopus CLI，
+        仓库内不含其源码副本。
+  许可与版权：归上游作者所有，使用前请阅读上游仓库的许可证。
+
+o65m-hyperos4-hybrid（固件与模块开发文档）
+  上游：https://github.com/xxvinciaxx/o65m-hyperos4-hybrid
+  文档：docs/CANOPUS_O65M_MODULE_DEV_GUIDE.md
+  用途：模块开发规范、目标包符号表、熔断/安装/推送流程均来自该文档；
+        clock_settime 的地址由该项目的 3.110.078 固件 vela_ap.bin 逆向恢复，
+        仅用于与设备固件互操作，不含任何原厂固件代码或二进制。
+  许可与版权：固件、文档及相关材料归上游作者及设备原厂（小米）所有。
+
+Vela 快应用框架 / @system.* Feature / aiot-toolkit
+  归属：小米及其各自权利人。quickapp/ 使用 @system.fetch / network / file /
+        prompt / storage 等系统能力，构建依赖 npm 上的 aiot-toolkit。
+  仓库内不含框架源码。
+
+AstroBox / canopus-push
+  归属：各自作者。仅为推荐的安装工具，本仓库不分发其程序。
+
+网络时间源
+  淘宝、苏宁、QQ 的 HTTP 响应 Date 头仅作为网络时间服务被访问，
+  本仓库不包含其任何代码、数据或商标。
+
+应用图标
+  quickapp/src/common/images/icon.png 完全由 quickapp/tools/gen_icon.py
+  用 Pillow 代码绘制（圆形 RGBA，四角透明），未使用任何第三方图片素材。
+
+symbols/redmi-watch-5-esim-3.110.078.nuttx.clock_settime.json
+  为逆向分析得到的固件符号地址归档，供目标包维护者与研究者参考，
+  不含原厂代码；状态为 restricted / PENDING，请勿作为已认证符号使用。
+--------------------------------------------------------------------------------
