@@ -304,8 +304,9 @@ static void auto_recover(const struct canopus_context_v1 *ctx)
     if (now >= MIN_VALID_EPOCH && now + 60u >= cached) return; /* 时间正常 */
 
     up = 0u;
-    if (ctx->time != 0 && ctx->time->uptime_ms != 0) {
-        up = (uint32_t)(ctx->time->uptime_ms(ctx) / 1000u);
+    /* monotonic_ms 属于 canopus_time_obj（uptime_ms 属于 system_obj） */
+    if (ctx->time != 0 && ctx->time->monotonic_ms != 0) {
+        up = ctx->time->monotonic_ms(ctx) / 1000u;
     }
     if (up > 86400u) up = 86400u;
     guess = cached + up;
