@@ -39,6 +39,12 @@ AstroBox / canopus-push
   quickapp/src/common/images/icon.png 完全由 quickapp/tools/gen_icon.py
   用 Pillow 代码绘制（圆形 RGBA，四角透明），未使用任何第三方图片素材。
 
+开发者信息页头像
+  quickapp/src/common/images/avatar.png 由项目维护者提供的一张第三方动漫
+  插画（原图带有「米游社@小猫咪有错嘛」水印）经 quickapp/tools/gen_avatar.py
+  居中裁切 + 圆形遮罩生成。原图不随本仓库分发，该插画的著作权归原作者 /
+  原平台所有，**不在本项目的 MIT 许可范围内**；此处仅作开发者头像展示。
+
 symbols/redmi-watch-5-esim-3.110.078.nuttx.clock_settime.json
   为逆向分析得到的固件符号地址归档，供目标包维护者与研究者参考，
   不含原厂代码；状态为 restricted / PENDING，请勿作为已认证符号使用。

@@ -31,12 +31,13 @@
 
     <!-- 右上角菜单：开发者信息 -->
     <div class="about" show="{{ stage === 'about' }}">
+      <image class="avatar" src="/common/images/avatar.png"></image>
       <text class="about-title">开发者信息</text>
       <div class="about-card">
         <text class="about-row">开发：SteveVShim</text>
         <text class="about-row">测试：SteveVShim</text>
-        <text class="about-row">版本：1.1.0</text>
-        <text class="about-row">许可：MIT</text>
+        <text class="about-row">QQ：2084254063</text>
+        <text class="about-url">版本 1.2.0 · 许可 MIT</text>
         <text class="about-url">github.com/SteveVShim/o65m-timesync</text>
       </div>
       <div class="btn btn-back" onclick="closeMenu">
@@ -278,37 +279,44 @@ export default {
   align-items: center;
 }
 
+.avatar {
+  width: 80px;
+  height: 80px;
+  margin-top: 4px;
+}
+
 .about-title {
-  font-size: 30px;
+  font-size: 26px;
   color: #ffffff;
-  margin-top: 40px;
-  margin-bottom: 30px;
+  margin-top: 8px;
+  margin-bottom: 12px;
 }
 
 .about-card {
   width: 100%;
   border-radius: 16px;
   background-color: #1c1c1e;
-  padding: 20px 24px;
+  padding: 14px 20px;
   flex-direction: column;
 }
 
 .about-row {
-  font-size: 26px;
+  font-size: 22px;
   color: #f0f0f0;
-  height: 56px;
+  height: 44px;
   lines: 1;
 }
 
 .about-url {
-  font-size: 17px;
+  font-size: 16px;
   color: #8a8a90;
-  margin-top: 6px;
+  margin-top: 4px;
   lines: 2;
 }
 
 .btn-back {
   background-color: #3a3a3c;
-  margin-top: 26px;
+  height: 54px;
+  margin-top: 14px;
 }
 </style>
