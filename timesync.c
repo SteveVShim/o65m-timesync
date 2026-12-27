@@ -19,8 +19,9 @@
  *   0x605C03D0  clock_settime(CLOCK_REALTIME, struct timespec*)
  *   0x605C0474  clock_gettime  (已在 Canopus 目标包 193 符号内，本模块未使用)
  *
- * 时钟读取统一走 ctx->time->realtime_ms()，避免依赖生成的 veneer 宏名，
- * 因此 allowed_constants 只需放行 clock_settime 一个地址。
+ * 时钟读取走对称的 NuttX clock_gettime() 直接取 tv_sec，避免 64 位除法
+ * （freestanding 环境没有 __aeabi_uldivmod，elf-verifier 的 zero-import
+ * 规则会拒绝）。两个地址都来自目标包已备案的固件符号。
  *
  * Freestanding：不依赖宿主 libc，字符串/数字转换全部自实现。
  */
@@ -39,6 +40,10 @@
  * 符号（wrapper 0x607CE9A9 -> BL 0x605C0474）校准过同一方法。 */
 #ifndef FW_NUTTX_CLOCK_SETTIME
 #define FW_NUTTX_CLOCK_SETTIME 0x605c03d1u
+#endif
+/* 官方目标包已备案符号 redmi-watch-5-esim-3.110.078.nuttx.clock_gettime */
+#ifndef FW_NUTTX_CLOCK_GETTIME
+#define FW_NUTTX_CLOCK_GETTIME 0x605c0475u
 #endif
 
 #define CLOCK_REALTIME_ID 0u
@@ -72,6 +77,7 @@ struct ts_timespec {
 };
 
 typedef int (*fn_clock_settime_t)(uint32_t, const void *);
+typedef int (*fn_clock_gettime_t)(uint32_t, void *);
 typedef int (*nuttx_open_fn)(const char *, int, ...);
 
 static struct {
@@ -191,10 +197,15 @@ static uint32_t parse_u32(const char *buf, uint32_t len)
 
 static uint32_t current_epoch(const struct canopus_context_v1 *ctx)
 {
-    uint64_t ms;
-    if (ctx == 0 || ctx->time == 0 || ctx->time->realtime_ms == 0) return 0u;
-    ms = ctx->time->realtime_ms(ctx);
-    return (uint32_t)(ms / 1000u);
+    struct ts_timespec ts;
+    fn_clock_gettime_t fn;
+    (void)ctx;
+    /* 直接取 tv_sec，不做 64 位除法（__aeabi_uldivmod 在 zero-import 目标不可用） */
+    ts.tv_sec = 0;
+    ts.tv_nsec = 0;
+    fn = (fn_clock_gettime_t)(uintptr_t)FW_NUTTX_CLOCK_GETTIME;
+    if (fn(CLOCK_REALTIME_ID, (void *)&ts) != 0) return 0u;
+    return (uint32_t)ts.tv_sec;
 }
 
 static int32_t set_system_time(uint32_t epoch)

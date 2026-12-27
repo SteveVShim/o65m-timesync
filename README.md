@@ -47,8 +47,10 @@ Canopus 目标包的 193 个内置符号**只有 `clock_gettime`，没有 `clock
 `vela_ap.bin`（SHA-256 `5da96075…`），与开发文档基线 `5854008a…` 不同（已打
 Canopus MPU/loader 补丁），但 `clock_gettime` 地址一致，说明低地址区未被移动。
 
-`Canopus.toml` 的 `allowed_constants = ["0x605c03d1"]` 用于放行 `CAN-P1-011`
-绝对地址扫描，只需这一个地址 —— 读时钟走 `ctx->time->realtime_ms()`，不额外引地址。
+`Canopus.toml` 的 `allowed_constants = ["0x605c03d1", "0x605c0475"]` 用于放行
+`CAN-P1-011` 绝对地址扫描。读时钟用对称的 `clock_gettime` 直接取 `tv_sec`，
+**不用 `ctx->time->realtime_ms()`** —— 后者要做 64 位除法，会引入
+`__aeabi_uldivmod`，被 elf-verifier 的 zero-import 规则拒绝。
 
 ### 2. 快应用文件落在哪
 
@@ -125,7 +127,7 @@ export CANOPUS_ROOT="$PWD/_canopus"
 | 路径 | 说明 |
 |---|---|
 | `timesync.c` | Canopus 模块源码：`clock_settime` 封装、桥接巡检、缓存恢复、UI 页面、桌面图标 |
-| `Canopus.toml` | 模块清单，`allowed_constants` 放行 `0x605c03d1` |
+| `Canopus.toml` | 模块清单，`allowed_constants` 放行 `0x605c03d1` / `0x605c0475` |
 | `symbols/*.json` | `clock_settime` 符号归档（含恢复证据） |
 | `quickapp/` | 快应用前端：HTTP 取时 + 写桥接文件 + 状态显示 |
 | `.github/workflows/build.yml` | 云端编译 `.canopus` 并上传 Artifact |
